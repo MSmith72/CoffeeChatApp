@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coffee Chat — Real talk with real professionals</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="nav-shell"><div id="site-nav"></div></div>
+
+<header class="hero">
+  <div class="container hero-inner">
+    <div class="eyebrow">&#9749; Free student &amp; mentor community</div>
+    <h1>Your career questions,<br>answered over coffee.</h1>
+    <p class="muted" style="font-size:1.08rem;max-width:520px;">
+      Coffee Chat connects college students with real working professionals for
+      short, no-pressure conversations — what a job is actually like day to day,
+      how someone broke into their field, what to say in an interview. No résumé
+      required, just a good question.
+    </p>
+    <div class="hero-ctas">
+      <a href="login.html?role=student" class="btn btn-primary btn-lg">I'm a Student</a>
+      <a href="login.html?role=mentor" class="btn btn-outline btn-lg">I'm a Mentor</a>
+    </div>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <h2>How it works</h2>
+    <div class="how-steps">
+      <div class="how-step">
+        <div class="num">01</div>
+        <h3>Build your profile</h3>
+        <p class="muted">Students share what they're curious about. Mentors share their career path and what they love to talk about.</p>
+      </div>
+      <div class="how-step">
+        <div class="num">02</div>
+        <h3>Find your match</h3>
+        <p class="muted">Search mentors by major, industry, or interest tags to find someone who's been where you're headed.</p>
+      </div>
+      <div class="how-step">
+        <div class="num">03</div>
+        <h3>Grab a virtual coffee</h3>
+        <p class="muted">Message directly, ask real questions, and set up a time to chat — all in one place.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--cream-flat);">
+  <div class="container">
+    <h2>Made for genuine, low-stakes conversations</h2>
+    <div class="grid-cards" style="margin-top:24px;">
+      <div class="card-flat">
+        <span class="tag-stamp lg">For students</span>
+        <h3 style="margin-top:14px;">Ask the questions Google can't answer</h3>
+        <p class="muted">"What does your day actually look like?" "What do you wish you knew before applying?" Get honest answers from someone doing the job right now.</p>
+      </div>
+      <div class="card-flat">
+        <span class="tag-stamp lg">For mentors</span>
+        <h3 style="margin-top:14px;">Give back in 15 minutes, not a semester</h3>
+        <p class="muted">No formal mentorship commitment — just answer a few messages when you have time and help someone see what's possible.</p>
+      </div>
+      <div class="card-flat">
+        <span class="tag-stamp lg">Built-in safety</span>
+        <h3 style="margin-top:14px;">Moderated messaging &amp; easy reporting</h3>
+        <p class="muted">Messages are checked against our community guidelines before sending, and every conversation can be reported to our team.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <p>&copy; 2026 Coffee Chat &mdash; a personal project.</p>
+  <a href="admin-login.html" class="admin-link">Admin</a>
+</footer>
+
+<script src="storage.js"></script>
+<script src="navigation.js"></script>
+<script>
+  (async function(){
+    await seedIfEmpty();
+    await renderNav('home');
+  })();
+</script>
+</body>
+</html>

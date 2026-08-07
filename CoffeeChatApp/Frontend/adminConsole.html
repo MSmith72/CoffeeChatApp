@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Console — Coffee Chat</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="admin-shell">
+
+<div class="admin-topbar"><div id="site-nav"></div></div>
+
+<div class="admin-body">
+  <div class="container">
+    <h1 style="font-size:1.7rem;">Admin Console</h1>
+    <p class="muted">Manage users, review reports, and manually connect students with mentors.</p>
+
+    <div class="tab-row">
+      <button class="tab-btn active" data-tab="users">Users</button>
+      <button class="tab-btn" data-tab="reports">Reports <span id="reports-badge"></span></button>
+      <button class="tab-btn" data-tab="matching">Manual Matching</button>
+    </div>
+
+    <div id="tab-users" class="tab-panel">
+      <div class="table-wrap"><table class="admin-table" id="users-table">
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Warnings</th><th>Actions</th></tr></thead>
+        <tbody><tr><td colspan="6" class="text-center muted">Loading…</td></tr></tbody>
+      </table></div>
+    </div>
+
+    <div id="tab-reports" class="tab-panel hidden">
+      <div class="table-wrap"><table class="admin-table" id="reports-table">
+        <thead><tr><th>Reported</th><th>Reporter</th><th>Reason</th><th>Context</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody><tr><td colspan="6" class="text-center muted">Loading…</td></tr></tbody>
+      </table></div>
+    </div>
+
+    <div id="tab-matching" class="tab-panel hidden">
+      <div class="card" style="margin-bottom:26px;">
+        <h3>Connect a student with a mentor</h3>
+        <p class="muted">This drops a suggestion card on both dashboards with a one-click way to say hello.</p>
+        <form id="match-form">
+          <div class="match-form-grid">
+            <div class="field"><label for="match-student">Student</label>
+              <select id="match-student" required><option value="">Choose a student…</option></select></div>
+            <div class="field"><label for="match-mentor">Mentor</label>
+              <select id="match-mentor" required><option value="">Choose a mentor…</option></select></div>
+          </div>
+          <div class="field"><label for="match-note">Note (optional)</label>
+            <input type="text" id="match-note" placeholder="e.g. You both mentioned product management!"></div>
+          <button type="submit" class="btn btn-primary">Create Match</button>
+        </form>
+      </div>
+      <h3>Existing matches</h3>
+      <div class="table-wrap"><table class="admin-table" id="matches-table">
+        <thead><tr><th>Student</th><th>Mentor</th><th>Note</th><th>Created</th><th></th></tr></thead>
+        <tbody><tr><td colspan="5" class="text-center muted">Loading…</td></tr></tbody>
+      </table></div>
+    </div>
+
+  </div>
+</div>
+
+<script src="storage.js"></script>
+<script src="navigation.js"></script>
+<script src="adminLogic.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log In — Coffee Chat</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="nav-shell"><div id="site-nav"></div></div>
+
+<div class="auth-wrap">
+  <div class="auth-card card">
+    <div class="role-toggle" id="role-toggle">
+      <button type="button" data-role="student" class="active">I'm a Student</button>
+      <button type="button" data-role="mentor">I'm a Mentor</button>
+    </div>
+
+    <div class="mode-toggle" id="mode-toggle">
+      <button type="button" data-mode="login" class="active">Log In</button>
+      <button type="button" data-mode="signup">Sign Up</button>
+    </div>
+
+    <div id="form-alert"></div>
+
+    <form id="auth-form">
+      <div class="field hidden" id="name-field">
+        <label for="name">Full name</label>
+        <input type="text" id="name" autocomplete="name" placeholder="Alex Rivera">
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" autocomplete="email" placeholder="you@example.com" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" autocomplete="current-password" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block btn-lg" id="submit-btn">Log In</button>
+    </form>
+
+    <p class="muted text-center" style="margin-top:18px;font-size:0.85rem;">
+      Demo accounts: <strong>you@example.com</strong> (student) or
+      <strong>priya.nandakumar@example.com</strong> (mentor) — password <strong>demo1234</strong>
+    </p>
+  </div>
+</div>
+
+<script src="storage.js"></script>
+<script src="navigation.js"></script>
+<script src="loginLogic.js"></script>
+</body>
+</html>

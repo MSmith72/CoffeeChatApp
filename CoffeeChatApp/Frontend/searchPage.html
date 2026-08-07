@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Mentors — Coffee Chat</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="nav-shell"><div id="site-nav"></div></div>
+
+<div class="section" style="padding-top:32px;">
+  <div class="container">
+    <h1 style="font-size:1.9rem;">Find a mentor</h1>
+    <p class="muted">Search by job, major, or interest to find someone who's been where you're headed.</p>
+
+    <div class="filter-bar">
+      <div class="filter-grid">
+        <div class="field" style="margin-bottom:0;">
+          <label for="q">Search</label>
+          <input type="search" id="q" placeholder="Job title, company, or keyword…">
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="major-filter">Major</label>
+          <select id="major-filter"><option value="">Any major</option></select>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="industry-filter">Industry</label>
+          <select id="industry-filter"><option value="">Any industry</option></select>
+        </div>
+      </div>
+      <div id="tag-filter-row" class="filter-chip-row"></div>
+    </div>
+
+    <div class="row-between" style="margin-bottom:14px;">
+      <span class="muted" id="result-count"></span>
+      <button class="btn btn-ghost btn-sm" id="clear-filters">Clear filters</button>
+    </div>
+
+    <div class="grid-cards" id="results-grid"></div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="profile-modal">
+  <div class="modal">
+    <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script src="storage.js"></script>
+<script src="navigation.js"></script>
+<script src="searchLogic.js"></script>
+</body>
+</html>
