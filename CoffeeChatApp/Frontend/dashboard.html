@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Coffee Chat</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="nav-shell"><div id="site-nav"></div></div>
+
+<div class="section">
+  <div class="container" id="dashboard-content">
+    <div class="page-loading">
+    <div class="coffee-loader">
+        <div class="pour"></div>
+        <div class="cup-body">
+        <div class="coffee-fill"></div>
+        </div>
+        <div class="cup-handle"></div>
+        <div class="steam"></div>
+    </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="dash-modal">
+  <div class="modal">
+    <button class="modal-close" id="dash-modal-close" aria-label="Close">&times;</button>
+    <div id="dash-modal-body"></div>
+  </div>
+</div>
+
+<script src="storage.js"></script>
+<script src="navigation.js"></script>
+<script src="dashboardLogic.js"></script>
+</body>
+</html>

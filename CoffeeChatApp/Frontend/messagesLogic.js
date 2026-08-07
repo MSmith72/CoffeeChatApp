@@ -1,0 +1,140 @@
+(async function(){
+  const session = await requireAuth(['student','mentor']);
+  if (!session) return;
+  await renderNav('messages');
+
+  const listEl = document.getElementById('chat-list');
+  const threadEl = document.getElementById('chat-thread');
+  const params = new URLSearchParams(window.location.search);
+  const preselect = params.get('to') ? normEmail(params.get('to')) : null;
+
+  let activeEmail = preselect;
+  let lastMsgCount = -1;
+  let pollTimer = null;
+
+  async function loadConversations(){
+    const convos = await listConversationsFor(session.email);
+    const emails = new Set(convos.map(c => c.other));
+    if (preselect && !emails.has(preselect)) {
+      convos.unshift({ other: preselect, last: null, count: 0 });
+    }
+    return convos;
+  }
+
+  async function renderList(){
+    const convos = await loadConversations();
+    if (!convos.length){
+      listEl.innerHTML = `<div class="empty-state" style="height:100%;"><p class="muted">No conversations yet.${session.role === 'student' ? ' Find a mentor to start one!' : ''}</p></div>`;
+      return;
+    }
+    const rows = await Promise.all(convos.map(async c => {
+      const other = await getUser(c.other);
+      const name = other ? other.name : c.other;
+      const preview = c.last ? c.last.text : 'Say hello 👋';
+      return `
+        <div class="chat-list-item ${c.other === activeEmail ? 'active' : ''}" data-email="${escapeHtml(c.other)}">
+          <div class="mentor-avatar" style="width:38px;height:38px;font-size:0.85rem;">${initials(name)}</div>
+          <div style="min-width:0;">
+            <div class="name">${escapeHtml(name)}</div>
+            <div class="preview">${escapeHtml(preview)}</div>
+          </div>
+        </div>`;
+    }));
+    listEl.innerHTML = rows.join('');
+    listEl.querySelectorAll('.chat-list-item').forEach(item => {
+      item.addEventListener('click', () => openThread(item.dataset.email));
+    });
+  }
+
+  async function openThread(email){
+    activeEmail = normEmail(email);
+    lastMsgCount = -1;
+    await renderList();
+    await renderThread(true);
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(() => renderThread(false), 4000);
+  }
+
+  async function renderThread(scrollDown){
+    if (!activeEmail) return;
+    const other = await getUser(activeEmail);
+    const msgs = await getConversation(session.email, activeEmail);
+    if (msgs.length === lastMsgCount) return; // nothing new, skip re-render (avoids input flicker)
+    lastMsgCount = msgs.length;
+
+    const name = other ? other.name : activeEmail;
+    const subtitle = other
+      ? (other.role === 'mentor' ? `${other.title} · ${other.company}` : `${other.school}`)
+      : '';
+
+    threadEl.innerHTML = `
+      <div class="chat-thread-header">
+        <div>
+          <strong style="color:var(--coffee-espresso);">${escapeHtml(name)}</strong>
+          <div class="muted" style="font-size:0.8rem;">${escapeHtml(subtitle)}</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="report-user-btn">Report</button>
+      </div>
+      <div class="chat-thread-body" id="thread-body">
+        ${msgs.length ? msgs.map(m => bubbleHtml(m)).join('') : `<div class="empty-state"><p>No messages yet — say hello and ask what you're curious about.</p></div>`}
+      </div>
+      <div class="chat-compose">
+        <div id="compose-alert"></div>
+        <form id="compose-form" class="row gap-sm" style="align-items:flex-end;">
+          <textarea id="compose-input" placeholder="Ask about their day-to-day, career path, or suggest a time to chat…" style="flex:1;"></textarea>
+          <button type="submit" class="btn btn-primary">Send</button>
+        </form>
+      </div>`;
+
+    const body = document.getElementById('thread-body');
+    if (scrollDown) body.scrollTop = body.scrollHeight;
+
+    body.querySelectorAll('[data-report-msg]').forEach(link => {
+      link.addEventListener('click', async () => {
+        const reason = prompt('What\u2019s the issue with this message?');
+        if (reason === null) return;
+        if (!reason.trim()){ alert('Please describe the issue.'); return; }
+        await fileReport({ reporter: session.email, reported: activeEmail, reason: reason.trim(), context:'message', messageText: link.dataset.reportMsg });
+        alert('Thanks — this message has been reported to the Coffee Chat team.');
+      });
+    });
+
+    document.getElementById('report-user-btn').addEventListener('click', async () => {
+      const reason = prompt(`Report ${name} to the Coffee Chat team — briefly, what's the issue?`);
+      if (reason === null) return;
+      if (!reason.trim()){ alert('Please describe the issue.'); return; }
+      await fileReport({ reporter: session.email, reported: activeEmail, reason: reason.trim(), context:'conversation' });
+      alert('Thanks — your report has been sent to the Coffee Chat team.');
+    });
+
+    document.getElementById('compose-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('compose-input');
+      const alertBox = document.getElementById('compose-alert');
+      const text = input.value.trim();
+      const check = checkMessage(text);
+      if (!check.ok){
+        alertBox.innerHTML = `<div class="alert alert-warn">${escapeHtml(check.reason)}</div>`;
+        return;
+      }
+      alertBox.innerHTML = '';
+      await sendMessage(session.email, activeEmail, text);
+      input.value = '';
+      lastMsgCount = -1;
+      await renderThread(true);
+      await renderList();
+    });
+  }
+
+  function bubbleHtml(m){
+    const mine = m.from === session.email;
+    return `
+      <div class="bubble ${mine ? 'bubble-mine' : 'bubble-theirs'}">
+        ${escapeHtml(m.text)}
+        <span class="meta">${timeAgo(m.ts)}${!mine ? `<span class="report-link" data-report-msg="${escapeHtml(m.text)}">Report</span>` : ''}</span>
+      </div>`;
+  }
+
+  await renderList();
+  if (activeEmail) await openThread(activeEmail);
+})();
