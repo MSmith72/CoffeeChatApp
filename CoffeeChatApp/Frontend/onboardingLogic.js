@@ -39,6 +39,8 @@
           <p class="hint">e.g. resume tips, internships, technical interviews, career switch</p></div>
         <div class="field"><label for="linkedin">LinkedIn URL (optional)</label>
           <input type="url" id="linkedin" placeholder="https://linkedin.com/in/…"></div>
+        <div class="field"><label for="availability">Availability to meet (optional)</label>
+          <textarea id="availability" placeholder="e.g. Tuesdays 6–8pm ET, or Friday mornings"></textarea></div>
         <div id="form-alert"></div>
         <button type="submit" class="btn btn-primary btn-block btn-lg">Save &amp; Continue</button>
       </form>`;
@@ -88,6 +90,7 @@
         career: document.getElementById('career').value.trim(),
         bio: document.getElementById('bio').value.trim(),
         linkedin: document.getElementById('linkedin').value.trim(),
+        availability: document.getElementById('availability').value.trim(),
         tags
       });
     } else {

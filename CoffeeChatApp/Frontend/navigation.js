@@ -39,7 +39,7 @@ async function renderNav(activePage){
 
     userHtml = `
       <div class="nav-user">
-        <span class="avatar-badge" title="${escapeHtml(user ? user.name : session.email)}">${badgeInitials}</span>
+        <a href="profile.html" class="avatar-badge" title="View my profile" aria-label="View my profile">${badgeInitials}</a>
         <button class="btn btn-outline btn-sm" id="logout-btn" type="button">Log Out</button>
       </div>`;
   } else if (session && session.role === 'admin'){
@@ -47,8 +47,11 @@ async function renderNav(activePage){
       <a href="adminConsole.html" class="nav-link active">Admin Console</a>`;
     userHtml = `<button class="btn btn-outline btn-sm" id="logout-btn" type="button">Log Out</button>`;
   } else {
-    linksHtml = `<a href="loginPage.html" class="nav-link">Log In</a>`;
-    userHtml = `<a href="loginPage.html" class="btn btn-primary btn-sm">Get Started</a>`;
+    linksHtml = '';
+    userHtml = `<div class="nav-user nav-guest">
+      <a href="loginPage.html" class="nav-link">Log In</a>
+      <a href="loginPage.html" class="btn btn-primary btn-sm">Get Started</a>
+    </div>`;
   }
 
   const home = session ? (session.role === 'admin' ? 'adminConsole.html' : 'dashboard.html') : 'index.html';
@@ -64,7 +67,7 @@ async function renderNav(activePage){
   if (logoutBtn){
     logoutBtn.addEventListener('click', async () => {
       await clearSession();
-      window.location.href = session.role === 'admin' ? 'adminLogin.html' : 'index.html';
+      window.location.href = session.role === 'admin' ? 'admin-login.html' : 'index.html';
     });
   }
 
@@ -75,7 +78,7 @@ async function renderNav(activePage){
 async function requireAuth(allowedRoles){
   const session = await getSession();
   if (!session || (allowedRoles && !allowedRoles.includes(session.role))){
-    window.location.href = 'loginPage.html';
+      window.location.href = 'loginPage.html';
     return null;
   }
   return session;

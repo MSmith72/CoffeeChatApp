@@ -3,6 +3,7 @@
   if (!session) return;
   await renderNav('messages');
 
+  const isStudent = session.role === 'student';
   const listEl = document.getElementById('chat-list');
   const threadEl = document.getElementById('chat-thread');
   const params = new URLSearchParams(window.location.search);
@@ -11,6 +12,21 @@
   let activeEmail = preselect;
   let lastMsgCount = -1;
   let pollTimer = null;
+
+  const globalModal = document.getElementById('global-modal');
+  const globalModalBody = document.getElementById('global-modal-body');
+  function openGlobalModal(){ globalModal.classList.remove('hidden'); }
+  function closeGlobalModal(){ globalModal.classList.add('hidden'); }
+  document.getElementById('global-modal-close').addEventListener('click', closeGlobalModal);
+  globalModal.addEventListener('click', (e) => { if (e.target === globalModal) closeGlobalModal(); });
+
+  document.getElementById('new-message-btn').addEventListener('click', async () => {
+    await renderRecipientPicker(globalModalBody, { session, isStudent }, (email) => {
+      closeGlobalModal();
+      openThread(email);
+    });
+    openGlobalModal();
+  });
 
   async function loadConversations(){
     const convos = await listConversationsFor(session.email);
@@ -73,7 +89,7 @@
           <strong style="color:var(--coffee-espresso);">${escapeHtml(name)}</strong>
           <div class="muted" style="font-size:0.8rem;">${escapeHtml(subtitle)}</div>
         </div>
-        <button class="btn btn-ghost btn-sm" id="report-user-btn">Report</button>
+        <button class="btn btn-ghost btn-sm" id="report-user-btn">Report User</button>
       </div>
       <div class="chat-thread-body" id="thread-body">
         ${msgs.length ? msgs.map(m => bubbleHtml(m)).join('') : `<div class="empty-state"><p>No messages yet — say hello and ask what you're curious about.</p></div>`}
@@ -90,21 +106,26 @@
     if (scrollDown) body.scrollTop = body.scrollHeight;
 
     body.querySelectorAll('[data-report-msg]').forEach(link => {
-      link.addEventListener('click', async () => {
-        const reason = prompt('What\u2019s the issue with this message?');
-        if (reason === null) return;
-        if (!reason.trim()){ alert('Please describe the issue.'); return; }
-        await fileReport({ reporter: session.email, reported: activeEmail, reason: reason.trim(), context:'message', messageText: link.dataset.reportMsg });
-        alert('Thanks — this message has been reported to the Coffee Chat team.');
+      link.addEventListener('click', () => {
+        renderReportForm(globalModalBody, {
+          reporterEmail: session.email,
+          reportedEmail: activeEmail,
+          reportedName: name,
+          context: 'message',
+          messageText: link.dataset.reportMsg
+        }, closeGlobalModal);
+        openGlobalModal();
       });
     });
 
-    document.getElementById('report-user-btn').addEventListener('click', async () => {
-      const reason = prompt(`Report ${name} to the Coffee Chat team — briefly, what's the issue?`);
-      if (reason === null) return;
-      if (!reason.trim()){ alert('Please describe the issue.'); return; }
-      await fileReport({ reporter: session.email, reported: activeEmail, reason: reason.trim(), context:'conversation' });
-      alert('Thanks — your report has been sent to the Coffee Chat team.');
+    document.getElementById('report-user-btn').addEventListener('click', () => {
+      renderReportForm(globalModalBody, {
+        reporterEmail: session.email,
+        reportedEmail: activeEmail,
+        reportedName: name,
+        context: 'conversation'
+      }, closeGlobalModal);
+      openGlobalModal();
     });
 
     document.getElementById('compose-form').addEventListener('submit', async (e) => {

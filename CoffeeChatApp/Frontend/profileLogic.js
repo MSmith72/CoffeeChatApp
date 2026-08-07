@@ -33,6 +33,7 @@
         <p><strong>Industry:</strong> ${escapeHtml(user.industry || '—')} &nbsp;·&nbsp; <strong>Experience:</strong> ${escapeHtml(user.years || '—')}</p>
         <p><strong>Bio:</strong> ${escapeHtml(user.bio || '—')}</p>
         ${user.career ? `<p><strong>Career path:</strong> ${escapeHtml(user.career)}</p>` : ''}
+        ${user.availability ? `<p><strong>Availability:</strong> ${escapeHtml(user.availability)}</p>` : ''}
         ${user.linkedin ? `<p><a href="${escapeHtml(user.linkedin)}" target="_blank" rel="noopener">LinkedIn profile →</a></p>` : ''}
       ` : `
         <p><strong>Year:</strong> ${escapeHtml(user.year || '—')}</p>
@@ -60,6 +61,7 @@
           <div class="field"><label for="years">Years of experience</label><select id="years">${optPairs(years, user.years)}</select></div>
           <div class="field"><label for="career">Career path</label><textarea id="career">${escapeHtml(user.career||'')}</textarea></div>
           <div class="field"><label for="bio">Bio</label><textarea id="bio" required>${escapeHtml(user.bio||'')}</textarea></div>
+          <div class="field"><label for="availability">Availability to meet</label><textarea id="availability" placeholder="e.g. Tuesdays 6–8pm ET, or Friday mornings">${escapeHtml(user.availability||'')}</textarea></div>
           <div class="field"><label>Topics you can advise on</label><div class="tag-input-wrap" id="tag-wrap"></div></div>
           <div class="field"><label for="linkedin">LinkedIn URL</label><input type="url" id="linkedin" value="${escapeHtml(user.linkedin||'')}"></div>
         ` : `
@@ -97,6 +99,7 @@
           years: document.getElementById('years').value,
           career: document.getElementById('career').value.trim(),
           bio: document.getElementById('bio').value.trim(),
+          availability: document.getElementById('availability').value.trim(),
           linkedin: document.getElementById('linkedin').value.trim(),
           tags
         });

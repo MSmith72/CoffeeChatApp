@@ -29,7 +29,7 @@
             <div class="muted" style="font-size:0.86rem;">${escapeHtml(other.name)} — ${escapeHtml(isStudent ? (other.title + ' at ' + other.company) : (other.major + ', ' + other.school))}
             ${m.note ? `<br><em>"${escapeHtml(m.note)}"</em>` : ''}</div>
           </div>
-          <a href="messages.html?to=${encodeURIComponent(otherEmail)}" class="btn btn-secondary btn-sm">Say Hello</a>
+          <a href="messagesPage.html?to=${encodeURIComponent(otherEmail)}" class="btn btn-secondary btn-sm">Say Hello</a>
         </div>`;
     }));
     matchesHtml = `<h3 style="margin-top:34px;">Suggested for you</h3>${rows.join('')}`;
@@ -38,7 +38,7 @@
   /* ---------- quick actions hub ---------- */
   const tiles = [
     { href:'profile.html', icon:'👤', title:'My Profile', sub:'View or edit your info' },
-    { href:'messages.html', icon:'💬', title:'Messages', sub: convos.length ? `${convos.length} conversation${convos.length===1?'':'s'}` : 'No conversations yet' },
+    { href:'messagesPage.html', icon:'💬', title:'Messages', sub: convos.length ? `${convos.length} conversation${convos.length===1?'':'s'}` : 'No conversations yet' },
   ];
   if (isStudent){
     tiles.push({ href:'search.html', icon:'🔍', title:'Find a Mentor', sub:'Search by major, industry, interest' });
@@ -85,20 +85,20 @@
       ${matchesHtml}
       <div class="row-between" style="margin-top:34px;">
         <h3 style="margin:0;">Featured mentors</h3>
-        <a href="search.html" class="btn btn-outline btn-sm">See all →</a>
+        <a href="searchPage.html" class="btn btn-outline btn-sm">See all →</a>
       </div>
       <div class="grid-cards" style="margin-top:16px;" id="featured-grid"></div>`;
 
     const grid = document.getElementById('featured-grid');
     grid.innerHTML = featured.map(mentorCardHtml).join('') || `<p class="muted">No mentors yet — check back soon.</p>`;
     grid.querySelectorAll('[data-msg-email]').forEach(btn => {
-      btn.addEventListener('click', () => { window.location.href = `messages.html?to=${encodeURIComponent(btn.dataset.msgEmail)}`; });
+      btn.addEventListener('click', () => { window.location.href = `messagesPage.html?to=${encodeURIComponent(btn.dataset.msgEmail)}`; });
     });
 
     document.getElementById('dash-search-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const q = document.getElementById('dash-search-input').value.trim();
-      window.location.href = q ? `search.html?q=${encodeURIComponent(q)}` : 'search.html';
+      window.location.href = q ? `searchPage.html?q=${encodeURIComponent(q)}` : 'searchPage.html';
     });
 
   } else {
@@ -106,7 +106,7 @@
     const recentHtml = await Promise.all(recent.map(async c => {
       const other = await getUser(c.other);
       return `
-        <a href="messages.html?to=${encodeURIComponent(c.other)}" class="match-card" style="border-style:solid;border-color:var(--border-soft);text-decoration:none;">
+        <a href="messagesPage.html?to=${encodeURIComponent(c.other)}" class="match-card" style="border-style:solid;border-color:var(--border-soft);text-decoration:none;">
           <div>
             <strong style="color:var(--coffee-espresso);">${escapeHtml(other ? other.name : c.other)}</strong>
             <div class="muted" style="font-size:0.86rem;">${escapeHtml(c.last.text.slice(0,70))}${c.last.text.length>70?'…':''}</div>
@@ -129,7 +129,7 @@
       ${matchesHtml}
       <div class="row-between" style="margin-top:34px;">
         <h3 style="margin:0;">Recent conversations</h3>
-        <a href="messages.html" class="btn btn-outline btn-sm">Open inbox →</a>
+        <a href="messagesPage.html" class="btn btn-outline btn-sm">Open inbox →</a>
       </div>
       <div class="stack gap-sm" style="margin-top:16px;">
         ${recentHtml.join('') || `<p class="muted">No messages yet — once a student reaches out, you'll see it here.</p>`}
@@ -138,7 +138,9 @@
 
   /* ---------- shared modal wiring ---------- */
   document.getElementById('new-message-tile').addEventListener('click', () => openNewMessageModal(session, isStudent));
-  document.getElementById('starters-tile').addEventListener('click', () => openStartersModal());
+  
+  /* Pass isStudent here so the modal knows which list to pull from */
+  document.getElementById('starters-tile').addEventListener('click', () => openStartersModal(isStudent));
 
   const dashModal = document.getElementById('dash-modal');
   document.getElementById('dash-modal-close').addEventListener('click', () => dashModal.classList.add('hidden'));
@@ -187,7 +189,7 @@ async function openNewMessageModal(session, isStudent){
 
   function wireClicks(){
     body.querySelectorAll('[data-email]').forEach(btn => {
-      btn.addEventListener('click', () => { window.location.href = `messages.html?to=${encodeURIComponent(btn.dataset.email)}`; });
+      btn.addEventListener('click', () => { window.location.href = `messagesPage.html?to=${encodeURIComponent(btn.dataset.email)}`; });
     });
   }
   wireClicks();
@@ -206,7 +208,7 @@ async function openNewMessageModal(session, isStudent){
 }
 
 /* ---------- Conversation Starters modal ---------- */
-const STARTER_QUESTIONS = [
+const STUDENT_STARTER_QUESTIONS = [
   "What does a normal day look like for you right now?",
   "What's one skill you wish you'd built earlier in your career?",
   "How did you know this was the right field for you?",
@@ -219,11 +221,27 @@ const STARTER_QUESTIONS = [
   "What's a project or moment that made you love this work?"
 ];
 
-function openStartersModal(){
+const MENTOR_STARTER_QUESTIONS = [
+  "What classes or subjects are you enjoying the most right now?",
+  "What are you hoping to get out of our conversations?",
+  "Are there any specific skills you're trying to build right now?",
+  "What are you most excited (or nervous) about when thinking about your career?",
+  "What kind of projects or hobbies do you enjoy outside of school?",
+  "How can I best support you in your current goals?",
+  "What's a project you've worked on recently that you're proud of?",
+  "Are there any specific roles or industries you're curious about?",
+  "What's the biggest challenge you're facing this semester?",
+  "What's a small win you've had recently?"
+];
+
+/* Now accepts isStudent parameter */
+function openStartersModal(isStudent){
   const modal = document.getElementById('dash-modal');
   const body = document.getElementById('dash-modal-body');
 
-  function pick(){ return STARTER_QUESTIONS[Math.floor(Math.random() * STARTER_QUESTIONS.length)]; }
+  const questions = isStudent ? STUDENT_STARTER_QUESTIONS : MENTOR_STARTER_QUESTIONS;
+
+  function pick(){ return questions[Math.floor(Math.random() * questions.length)]; }
 
   function render(question){
     body.innerHTML = `

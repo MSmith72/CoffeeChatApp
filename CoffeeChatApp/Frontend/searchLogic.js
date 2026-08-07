@@ -31,14 +31,18 @@
   }
 
   function applyFilters(){
-    const q = state.q.trim().toLowerCase();
+    const tokens = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const filtered = allMentors.filter(m => {
       if (state.major && m.major !== state.major) return false;
       if (state.industry && m.industry !== state.industry) return false;
       if (state.tags.size && !(m.tags || []).some(t => state.tags.has(t))) return false;
-      if (q){
-        const haystack = [m.title, m.company, m.major, m.bio, ...(m.tags||[])].join(' ').toLowerCase();
-        if (!haystack.includes(q)) return false;
+      if (tokens.length){
+        const haystack = [m.name, m.title, m.company, m.major, m.industry, m.college, m.bio, m.career, ...(m.tags||[])]
+          .filter(Boolean).join(' ').toLowerCase();
+        // every typed word must appear somewhere in the profile — order-independent,
+        // so "software engineer" and "engineer software" both match, and
+        // partial words like "market" still find "Marketing".
+        if (!tokens.every(t => haystack.includes(t))) return false;
       }
       return true;
     });
@@ -100,20 +104,22 @@
       <p>${escapeHtml(m.bio || '')}</p>
       <p class="muted" style="font-size:0.86rem;"><strong>Major:</strong> ${escapeHtml(m.major)}${m.college ? ' — ' + escapeHtml(m.college) : ''}</p>
       ${m.career ? `<p class="muted" style="font-size:0.86rem;"><strong>Career path:</strong> ${escapeHtml(m.career)}</p>` : ''}
+      ${m.availability ? `<p class="muted" style="font-size:0.86rem;"><strong>Availability:</strong> ${escapeHtml(m.availability)}</p>` : ''}
       ${m.linkedin ? `<p style="font-size:0.86rem;"><a href="${escapeHtml(m.linkedin)}" target="_blank" rel="noopener">LinkedIn profile →</a></p>` : ''}
       <div class="tag-row" style="margin:14px 0 22px;">${(m.tags||[]).map(t => `<span class="tag-stamp">${escapeHtml(t)}</span>`).join('')}</div>
       <div class="row gap-sm">
-        <a href="messages.html?to=${encodeURIComponent(m.email)}" class="btn btn-primary">Send Message</a>
+        <a href="messagesPage.html?to=${encodeURIComponent(m.email)}" class="btn btn-primary">Send Message</a>
         <button class="btn btn-outline" id="report-user-btn">Report User</button>
       </div>`;
     modal.classList.remove('hidden');
 
-    document.getElementById('report-user-btn').addEventListener('click', async () => {
-      const reason = prompt(`Report ${m.name} to the Coffee Chat team — briefly, what's the issue?`);
-      if (reason === null) return;
-      if (!reason.trim()){ alert('Please describe the issue so our team can review it.'); return; }
-      await fileReport({ reporter: session.email, reported: m.email, reason: reason.trim(), context:'profile' });
-      alert('Thanks — your report has been sent to the Coffee Chat team.');
+    document.getElementById('report-user-btn').addEventListener('click', () => {
+      renderReportForm(modalBody, {
+        reporterEmail: session.email,
+        reportedEmail: m.email,
+        reportedName: m.name,
+        context: 'profile'
+      }, () => modal.classList.add('hidden'));
     });
   }
   document.getElementById('modal-close').addEventListener('click', () => modal.classList.add('hidden'));
