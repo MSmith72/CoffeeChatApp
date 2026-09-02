@@ -54,7 +54,7 @@
     resultsGrid.innerHTML = list.map(m => `
       <div class="mentor-card">
         <div class="mentor-head">
-          <div class="mentor-avatar">${initials(m.name)}</div>
+          ${renderAvatar(m, 'width:50px;height:50px;font-size:1.1rem;')}
           <div>
             <div class="mentor-name">${escapeHtml(m.name)}</div>
             <div class="mentor-role">${escapeHtml(m.title)} · ${escapeHtml(m.company)}</div>
@@ -95,7 +95,7 @@
     if (!m) return;
     modalBody.innerHTML = `
       <div class="mentor-head" style="margin-bottom:14px;">
-        <div class="mentor-avatar" style="width:64px;height:64px;font-size:1.4rem;">${initials(m.name)}</div>
+        ${renderAvatar(m, 'width:64px;height:64px;font-size:1.4rem;')}
         <div>
           <h3 style="margin-bottom:2px;">${escapeHtml(m.name)}</h3>
           <div class="muted">${escapeHtml(m.title)} · ${escapeHtml(m.company)}</div>

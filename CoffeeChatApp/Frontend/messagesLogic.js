@@ -49,7 +49,7 @@
       const preview = c.last ? c.last.text : 'Say hello 👋';
       return `
         <div class="chat-list-item ${c.other === activeEmail ? 'active' : ''}" data-email="${escapeHtml(c.other)}">
-          <div class="mentor-avatar" style="width:38px;height:38px;font-size:0.85rem;">${initials(name)}</div>
+          ${renderAvatar(other || { name, email: c.other }, 'width:38px;height:38px;font-size:0.85rem;')}
           <div style="min-width:0;">
             <div class="name">${escapeHtml(name)}</div>
             <div class="preview">${escapeHtml(preview)}</div>
@@ -85,14 +85,17 @@
 
     threadEl.innerHTML = `
       <div class="chat-thread-header">
-        <div>
-          <strong style="color:var(--coffee-espresso);">${escapeHtml(name)}</strong>
-          <div class="muted" style="font-size:0.8rem;">${escapeHtml(subtitle)}</div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          ${renderAvatar(other || { name, email: activeEmail }, 'width:48px;height:48px;font-size:1rem;')}
+          <div>
+            <strong style="color:var(--coffee-espresso);">${escapeHtml(name)}</strong>
+            <div class="muted" style="font-size:0.8rem;">${escapeHtml(subtitle)}</div>
+          </div>
         </div>
         <button class="btn btn-ghost btn-sm" id="report-user-btn">Report User</button>
       </div>
       <div class="chat-thread-body" id="thread-body">
-        ${msgs.length ? msgs.map(m => bubbleHtml(m)).join('') : `<div class="empty-state"><p>No messages yet — say hello and ask what you're curious about.</p></div>`}
+        ${msgs.length ? msgs.map(m => bubbleHtml(m, other)).join('') : `<div class="empty-state"><p>No messages yet — say hello and ask what you're curious about.</p></div>`}
       </div>
       <div class="chat-compose">
         <div id="compose-alert"></div>
@@ -147,11 +150,13 @@
     });
   }
 
-  function bubbleHtml(m){
+  function bubbleHtml(m, chatUser){
     const mine = m.from === session.email;
+    const sender = mine ? null : (chatUser || { name: activeEmail, email: activeEmail });
     return `
       <div class="bubble ${mine ? 'bubble-mine' : 'bubble-theirs'}">
-        ${escapeHtml(m.text)}
+        ${!mine ? `${renderAvatar(sender, 'width:30px;height:30px;font-size:0.72rem;')}` : ''}
+        <div>${escapeHtml(m.text)}</div>
         <span class="meta">${timeAgo(m.ts)}${!mine ? `<span class="report-link" data-report-msg="${escapeHtml(m.text)}">Report</span>` : ''}</span>
       </div>`;
   }

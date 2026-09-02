@@ -34,6 +34,18 @@
           <textarea id="career" placeholder="e.g. QA intern → SWE new-grad → SWE II. A quick timeline helps students see the path isn't always a straight line."></textarea></div>
         <div class="field"><label for="bio">Short bio</label>
           <textarea id="bio" placeholder="A couple sentences about what you do and what you like to talk about." required></textarea></div>
+        <div class="field">
+          <label>Profile Picture (JPG/PNG)</label>
+          <div class="upload-preview">
+            <div id="avatar-preview-container">
+              <div class="mentor-avatar" style="width:80px;height:80px;font-size:2rem;">?</div>
+            </div>
+            <div>
+              <label for="profile-pic-upload" class="btn btn-outline btn-sm" style="cursor:pointer;">Choose Image</label>
+              <input type="file" id="profile-pic-upload" accept="image/png, image/jpeg" style="display:none;">
+            </div>
+          </div>
+        </div>
         <div class="field"><label>Topics you can advise on</label>
           <div class="tag-input-wrap" id="tag-wrap"></div>
           <p class="hint">e.g. resume tips, internships, technical interviews, career switch</p></div>
@@ -62,6 +74,18 @@
           <textarea id="goals" placeholder="e.g. I'm trying to figure out what career fits me before I pick a major." required></textarea></div>
         <div class="field"><label for="bio">Short bio (optional)</label>
           <textarea id="bio" placeholder="A sentence or two about you."></textarea></div>
+        <div class="field">
+          <label>Profile Picture (JPG/PNG)</label>
+          <div class="upload-preview">
+            <div id="avatar-preview-container">
+              <div class="mentor-avatar" style="width:80px;height:80px;font-size:2rem;">?</div>
+            </div>
+            <div>
+              <label for="profile-pic-upload" class="btn btn-outline btn-sm" style="cursor:pointer;">Choose Image</label>
+              <input type="file" id="profile-pic-upload" accept="image/png, image/jpeg" style="display:none;">
+            </div>
+          </div>
+        </div>
         <div id="form-alert"></div>
         <button type="submit" class="btn btn-primary btn-block btn-lg">Save &amp; Continue</button>
       </form>`;
@@ -69,6 +93,7 @@
 
   const tagWrap = document.getElementById('tag-wrap');
   const tagCtrl = createTagInput(tagWrap, user.tags || []);
+  bindProfilePictureUpload();
 
   document.getElementById('onboard-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -91,6 +116,7 @@
         bio: document.getElementById('bio').value.trim(),
         linkedin: document.getElementById('linkedin').value.trim(),
         availability: document.getElementById('availability').value.trim(),
+        profilePicture: pendingProfilePicture || user.profilePicture,
         tags
       });
     } else {
@@ -100,12 +126,14 @@
         major: document.getElementById('major').value.trim(),
         goals: document.getElementById('goals').value.trim(),
         bio: document.getElementById('bio').value.trim(),
+        profilePicture: pendingProfilePicture || user.profilePicture,
         tags
       });
     }
 
     user.profileComplete = true;
     await saveUser(user);
-    window.location.href = 'dashboard.html';
+    pendingProfilePicture = null;
+    redirectTo('dashboard.html');
   });
 })();

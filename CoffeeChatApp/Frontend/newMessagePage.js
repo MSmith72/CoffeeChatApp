@@ -15,7 +15,7 @@ async function renderRecipientPicker(bodyEl, { session, isStudent }, onPicked){
       : `${escapeHtml(u.year || '')} · ${escapeHtml(u.major || '')}`;
     return `
       <button type="button" class="pick-list-item" data-email="${escapeHtml(u.email)}">
-        <div class="mentor-avatar" style="width:40px;height:40px;font-size:0.85rem;">${initials(u.name)}</div>
+        ${renderAvatar(u, 'width:40px;height:40px;font-size:0.85rem;')}
         <div>
           <div class="pick-name">${escapeHtml(u.name)}</div>
           <div class="pick-sub">${sub}</div>

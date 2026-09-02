@@ -105,6 +105,34 @@ function escapeHtml(str){
   return (str || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+let pendingProfilePicture = null;
+
+function renderAvatar(user, inlineStyles = '') {
+  if (user && user.profilePicture) {
+    return `<img src="${escapeHtml(user.profilePicture)}" alt="${escapeHtml(user.name || '')}" class="avatar-img" style="${inlineStyles}">`;
+  }
+  const fallbackName = (user && (user.name || user.email)) ? user.name || user.email : '';
+  return `<div class="mentor-avatar" style="${inlineStyles}">${initials(fallbackName)}</div>`;
+}
+
+function bindProfilePictureUpload(inputId = 'profile-pic-upload', previewContainerId = 'avatar-preview-container') {
+  const input = document.getElementById(inputId);
+  const preview = document.getElementById(previewContainerId);
+  if (!input || !preview) return;
+
+  input.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      pendingProfilePicture = event.target.result;
+      preview.innerHTML = `<img src="${pendingProfilePicture}" class="avatar-img" style="width:80px;height:80px;">`;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 /* ---------------- Users ---------------- */
 async function getUser(email){
   const raw = await _get(`users:${normEmail(email)}`, true);
@@ -139,15 +167,35 @@ async function saveAdmin(admin){
   await _set(`admins:${admin.email}`, JSON.stringify(admin), true);
 }
 
-/* ---------------- Session (per browser / Claude account) ---------------- */
+/* ---------------- Session (current browser tab) ---------------- */
 async function setSession(email, role){
-  await _set('session:current', JSON.stringify({ email: normEmail(email), role }), false);
+  const value = JSON.stringify({ email: normEmail(email), role });
+  let storedInSessionStorage = false;
+  try {
+    window.sessionStorage.setItem('session:current', value);
+    storedInSessionStorage = true;
+  } catch (e) {
+    _memory.personal.set('session:current', value);
+  }
+  // Remove sessions created by older versions that persisted across browser restarts.
+  if (storedInSessionStorage) await _del('session:current', false);
 }
 async function getSession(){
-  const raw = await _get('session:current', false);
+  let raw = null;
+  try {
+    raw = window.sessionStorage.getItem('session:current');
+  } catch (e) {
+    raw = _memory.personal.get('session:current') || null;
+  }
+  if (!raw) await _del('session:current', false);
   return raw ? JSON.parse(raw) : null;
 }
 async function clearSession(){
+  try {
+    window.sessionStorage.removeItem('session:current');
+  } catch (e) {
+    _memory.personal.delete('session:current');
+  }
   await _del('session:current', false);
 }
 

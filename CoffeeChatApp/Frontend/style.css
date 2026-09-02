@@ -204,6 +204,10 @@ select{ appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='
   background: var(--coffee-espresso); color:#fff;
   font-weight:700; font-size:0.85rem; font-family: var(--font-display);
 }
+.avatar-badge .mentor-avatar{
+  display:flex; align-items:center; justify-content:center;
+  color:#fff;
+}
 .nav-shell{ border-bottom:1.5px solid var(--border-soft); background: rgba(255,250,243,0.7); backdrop-filter: blur(6px); position:sticky; top:0; z-index:50; }
 
 @media (max-width: 760px){
@@ -497,4 +501,28 @@ table.admin-table{ width:100%; border-collapse:collapse; background: var(--cream
   80% { opacity: 0.8; }
   95% { transform: translateY(-20px) scale(1.5); opacity: 0; }
   100% { transform: translateY(-20px) scale(1.5); opacity: 0; }
+}
+
+/* Add this to your CSS file */
+.avatar-img {
+  border-radius: 50%;
+  object-fit: cover;
+  display: inline-block;
+  /* Default sizes, can be overridden by inline styles or specific container classes */
+  width: 40px; 
+  height: 40px;
+}
+
+/* Make sure it matches the size of your mentor-avatar circles on the dashboard */
+.mentor-head .avatar-img {
+  width: 50px;
+  height: 50px;
+}
+
+/* Upload preview styling */
+.upload-preview {
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
 }

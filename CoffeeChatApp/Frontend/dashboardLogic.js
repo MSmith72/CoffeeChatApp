@@ -7,7 +7,7 @@
   const root = document.getElementById('dashboard-content');
 
   if (!user.profileComplete){
-    window.location.href = 'onboarding.html';
+    redirectTo('onboarding.html');
     return;
   }
 
@@ -151,7 +151,7 @@ function mentorCardHtml(m){
   return `
     <div class="mentor-card">
       <div class="mentor-head">
-        <div class="mentor-avatar">${initials(m.name)}</div>
+        ${renderAvatar(m, 'width:50px;height:50px;font-size:1.1rem;')}
         <div>
           <div class="mentor-name">${escapeHtml(m.name)}</div>
           <div class="mentor-role">${escapeHtml(m.title)} · ${escapeHtml(m.company)}</div>
@@ -173,7 +173,7 @@ async function openNewMessageModal(session, isStudent){
     const sub = isStudent ? `${escapeHtml(u.title)} · ${escapeHtml(u.company)}` : `${escapeHtml(u.year || '')} · ${escapeHtml(u.major || '')}`;
     return `
       <button type="button" class="pick-list-item" data-email="${escapeHtml(u.email)}">
-        <div class="mentor-avatar" style="width:40px;height:40px;font-size:0.85rem;">${initials(u.name)}</div>
+        ${renderAvatar(u, 'width:40px;height:40px;font-size:0.85rem;')}
         <div>
           <div class="pick-name">${escapeHtml(u.name)}</div>
           <div class="pick-sub">${sub}</div>

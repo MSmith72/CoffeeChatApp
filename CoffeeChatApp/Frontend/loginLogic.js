@@ -5,7 +5,12 @@
   // if already logged in, skip straight to the right place
   const existing = await getSession();
   if (existing){
-    window.location.href = 'dashboard.html';
+    const existingUser = await getUser(existing.email);
+    if (existingUser && existingUser.status !== 'banned'){
+      redirectTo(existingUser.profileComplete ? 'dashboard.html' : 'onboarding.html');
+    } else {
+      await clearSession();
+    }
     return;
   }
 
@@ -18,12 +23,14 @@
   const nameField = document.getElementById('name-field');
   const submitBtn = document.getElementById('submit-btn');
   const alertBox = document.getElementById('form-alert');
+  const demoHint = document.getElementById('demo-hint');
   const form = document.getElementById('auth-form');
 
   function paintToggles(){
     roleToggle.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.role === role));
     modeToggle.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
     nameField.classList.toggle('hidden', mode !== 'signup');
+    demoHint.classList.toggle('hidden', mode === 'signup');
     submitBtn.textContent = mode === 'signup'
       ? `Create ${role === 'student' ? 'Student' : 'Mentor'} Account`
       : 'Log In';
@@ -70,7 +77,7 @@
         tags: []
       });
       await setSession(email, role);
-      window.location.href = 'onboarding.html';
+      redirectTo('onboarding.html');
       return;
     }
 
@@ -85,6 +92,6 @@
       submitBtn.disabled = false; return;
     }
     await setSession(user.email, user.role);
-    window.location.href = user.profileComplete ? 'dashboard.html' : 'onboarding.html';
+    redirectTo(user.profileComplete ? 'dashboard.html' : 'onboarding.html');
   });
 })();

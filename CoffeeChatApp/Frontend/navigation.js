@@ -12,6 +12,13 @@ function cupIconSvg(size = 24){
   </svg>`;
 }
 
+function redirectTo(path){
+  if (!path) return;
+  const current = window.location.pathname.split('/').pop();
+  if (current === path) return;
+  window.location.replace(path);
+}
+
 async function renderNav(activePage){
   const container = document.getElementById('site-nav');
   if (!container) return null;
@@ -39,7 +46,9 @@ async function renderNav(activePage){
 
     userHtml = `
       <div class="nav-user">
-        <a href="profile.html" class="avatar-badge" title="View my profile" aria-label="View my profile">${badgeInitials}</a>
+        <a href="profile.html" class="avatar-badge" title="View my profile" aria-label="View my profile">
+          ${renderAvatar(user || { name: user?.name || session.email, email: session.email }, 'width:36px;height:36px;font-size:0.85rem;')}
+        </a>
         <button class="btn btn-outline btn-sm" id="logout-btn" type="button">Log Out</button>
       </div>`;
   } else if (session && session.role === 'admin'){
@@ -67,7 +76,7 @@ async function renderNav(activePage){
   if (logoutBtn){
     logoutBtn.addEventListener('click', async () => {
       await clearSession();
-      window.location.href = session.role === 'admin' ? 'admin-login.html' : 'index.html';
+      redirectTo(session.role === 'admin' ? 'adminLogin.html' : 'index.html');
     });
   }
 
@@ -78,7 +87,7 @@ async function renderNav(activePage){
 async function requireAuth(allowedRoles){
   const session = await getSession();
   if (!session || (allowedRoles && !allowedRoles.includes(session.role))){
-      window.location.href = 'loginPage.html';
+      redirectTo('loginPage.html');
     return null;
   }
   return session;
@@ -87,7 +96,7 @@ async function requireAuth(allowedRoles){
 async function requireAdmin(){
   const session = await getSession();
   if (!session || session.role !== 'admin'){
-    window.location.href = 'adminLogin.html';
+    redirectTo('adminLogin.html');
     return null;
   }
   return session;
