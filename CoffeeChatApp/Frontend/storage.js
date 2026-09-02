@@ -202,7 +202,35 @@ async function clearSession(){
 /* ---------------- Messages ---------------- */
 function convoId(a, b){ return [normEmail(a), normEmail(b)].sort().join('__'); }
 
+async function getBlockedUsers(blockerEmail){
+  const raw = await _get(`blocks:${normEmail(blockerEmail)}`, true);
+  return raw ? JSON.parse(raw) : [];
+}
+
+async function isBlocked(blockerEmail, blockedEmail){
+  const blocked = await getBlockedUsers(blockerEmail);
+  return blocked.includes(normEmail(blockedEmail));
+}
+
+async function blockUser(blockerEmail, blockedEmail){
+  const blocker = normEmail(blockerEmail);
+  const blocked = normEmail(blockedEmail);
+  const users = await getBlockedUsers(blocker);
+  if (!users.includes(blocked)) users.push(blocked);
+  await _set(`blocks:${blocker}`, JSON.stringify(users), true);
+}
+
+async function unblockUser(blockerEmail, blockedEmail){
+  const blocker = normEmail(blockerEmail);
+  const blocked = normEmail(blockedEmail);
+  const users = (await getBlockedUsers(blocker)).filter(email => email !== blocked);
+  await _set(`blocks:${blocker}`, JSON.stringify(users), true);
+}
+
 async function sendMessage(from, to, text){
+  if (await isBlocked(to, from)){
+    throw new Error('BLOCKED_RECIPIENT');
+  }
   const key = `messages:${convoId(from, to)}`;
   const raw = await _get(key, true);
   const list = raw ? JSON.parse(raw) : [];
@@ -215,8 +243,9 @@ async function getConversation(a, b){
   return raw ? JSON.parse(raw) : [];
 }
 
-async function listConversationsFor(email){
+async function listConversationsFor(email, includeBlocked = false){
   const me = normEmail(email);
+  const blockedUsers = await getBlockedUsers(me);
   const keys = await _list('messages:', true);
   const mine = keys.filter(k => k.replace('messages:','').split('__').includes(me));
   const convos = [];
@@ -226,8 +255,10 @@ async function listConversationsFor(email){
     if (!list.length) continue;
     const parts = k.replace('messages:','').split('__');
     const other = parts.find(p => p !== me);
+    const hidden = blockedUsers.includes(other);
+    if (hidden && !includeBlocked) continue;
     const last = list[list.length - 1];
-    convos.push({ other, last, count: list.length, unread: false });
+    convos.push({ other, last, count: list.length, unread: false, hidden });
   }
   convos.sort((a,b) => b.last.ts - a.last.ts);
   return convos;

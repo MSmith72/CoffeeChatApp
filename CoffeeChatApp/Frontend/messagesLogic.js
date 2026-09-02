@@ -12,6 +12,7 @@
   let activeEmail = preselect;
   let lastMsgCount = -1;
   let pollTimer = null;
+  let showHidden = false;
 
   const globalModal = document.getElementById('global-modal');
   const globalModalBody = document.getElementById('global-modal-body');
@@ -29,9 +30,10 @@
   });
 
   async function loadConversations(){
-    const convos = await listConversationsFor(session.email);
+    const allConvos = await listConversationsFor(session.email, true);
+    const convos = showHidden ? allConvos : allConvos.filter(c => !c.hidden);
     const emails = new Set(convos.map(c => c.other));
-    if (preselect && !emails.has(preselect)) {
+    if (preselect && !emails.has(preselect) && !(await isBlocked(session.email, preselect))) {
       convos.unshift({ other: preselect, last: null, count: 0 });
     }
     return convos;
@@ -39,8 +41,17 @@
 
   async function renderList(){
     const convos = await loadConversations();
+    const listHeader = `
+      <div class="chat-list-header">
+        <span>Conversations</span>
+        <button type="button" class="chat-list-menu-button" id="chat-list-menu-button" aria-label="Conversation options" aria-expanded="false">...</button>
+        <div class="chat-list-menu hidden" id="chat-list-menu">
+          <button type="button" id="toggle-hidden-btn">${showHidden ? 'Hide hidden conversations' : 'Show hidden conversations'}</button>
+        </div>
+      </div>`;
     if (!convos.length){
-      listEl.innerHTML = `<div class="empty-state" style="height:100%;"><p class="muted">No conversations yet.${session.role === 'student' ? ' Find a mentor to start one!' : ''}</p></div>`;
+      listEl.innerHTML = `${listHeader}<div class="empty-state" style="height:100%;"><p class="muted">No conversations yet.${session.role === 'student' ? ' Find a mentor to start one!' : ''}</p></div>`;
+      bindListMenu();
       return;
     }
     const rows = await Promise.all(convos.map(async c => {
@@ -48,17 +59,33 @@
       const name = other ? other.name : c.other;
       const preview = c.last ? c.last.text : 'Say hello 👋';
       return `
-        <div class="chat-list-item ${c.other === activeEmail ? 'active' : ''}" data-email="${escapeHtml(c.other)}">
+        <div class="chat-list-item ${c.other === activeEmail ? 'active' : ''} ${c.hidden ? 'hidden-conversation' : ''}" data-email="${escapeHtml(c.other)}">
           ${renderAvatar(other || { name, email: c.other }, 'width:38px;height:38px;font-size:0.85rem;')}
           <div style="min-width:0;">
             <div class="name">${escapeHtml(name)}</div>
-            <div class="preview">${escapeHtml(preview)}</div>
+            <div class="preview">${c.hidden ? 'Hidden · ' : ''}${escapeHtml(preview)}</div>
           </div>
         </div>`;
     }));
-    listEl.innerHTML = rows.join('');
+    listEl.innerHTML = `${listHeader}${rows.join('')}`;
+    bindListMenu();
     listEl.querySelectorAll('.chat-list-item').forEach(item => {
       item.addEventListener('click', () => openThread(item.dataset.email));
+    });
+  }
+
+  function bindListMenu(){
+    const menuButton = document.getElementById('chat-list-menu-button');
+    const menu = document.getElementById('chat-list-menu');
+    const toggleButton = document.getElementById('toggle-hidden-btn');
+    menuButton.addEventListener('click', () => {
+      const isOpen = !menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', isOpen);
+      menuButton.setAttribute('aria-expanded', String(!isOpen));
+    });
+    toggleButton.addEventListener('click', async () => {
+      showHidden = !showHidden;
+      await renderList();
     });
   }
 
@@ -79,6 +106,7 @@
     lastMsgCount = msgs.length;
 
     const name = other ? other.name : activeEmail;
+    const blocked = await isBlocked(session.email, activeEmail);
     const subtitle = other
       ? (other.role === 'mentor' ? `${other.title} · ${other.company}` : `${other.school}`)
       : '';
@@ -92,7 +120,10 @@
             <div class="muted" style="font-size:0.8rem;">${escapeHtml(subtitle)}</div>
           </div>
         </div>
-        <button class="btn btn-ghost btn-sm" id="report-user-btn">Report User</button>
+        <div class="row gap-sm">
+          <button class="btn btn-ghost btn-sm" id="report-user-btn">Report User</button>
+          <button class="btn btn-ghost btn-sm" id="block-user-btn">${blocked ? 'Unblock' : 'Block &amp; Hide'}</button>
+        </div>
       </div>
       <div class="chat-thread-body" id="thread-body">
         ${msgs.length ? msgs.map(m => bubbleHtml(m, other)).join('') : `<div class="empty-state"><p>No messages yet — say hello and ask what you're curious about.</p></div>`}
@@ -131,6 +162,23 @@
       openGlobalModal();
     });
 
+    document.getElementById('block-user-btn').addEventListener('click', async () => {
+      if (blocked) {
+        await unblockUser(session.email, activeEmail);
+        showHidden = false;
+        lastMsgCount = -1;
+        await renderList();
+        await renderThread(false);
+        return;
+      }
+      if (!window.confirm(`Block and hide ${name}?`)) return;
+      await blockUser(session.email, activeEmail);
+      activeEmail = null;
+      if (pollTimer) clearInterval(pollTimer);
+      threadEl.innerHTML = `<div class="empty-state"><p>This conversation is now hidden.</p></div>`;
+      await renderList();
+    });
+
     document.getElementById('compose-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const input = document.getElementById('compose-input');
@@ -142,7 +190,16 @@
         return;
       }
       alertBox.innerHTML = '';
-      await sendMessage(session.email, activeEmail, text);
+      try {
+        await sendMessage(session.email, activeEmail, text);
+      } catch (error) {
+        if (error.message === 'BLOCKED_RECIPIENT') {
+          alertBox.innerHTML = `<div class="alert alert-warn">Unable to send messages to ${escapeHtml(name)}.</div>`;
+          return;
+        }
+        alertBox.innerHTML = `<div class="alert alert-danger">Unable to send your message right now. Please try again.</div>`;
+        return;
+      }
       input.value = '';
       lastMsgCount = -1;
       await renderThread(true);
